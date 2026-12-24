@@ -10,9 +10,9 @@
   "scripts": {
     "start": "electron .",
     "check": "node --check main.js && node --check preload.js && node --check pos-preload.js",
-    "build:win": "electron-builder --win --x64",
-    "build:win:nsis": "electron-builder --win nsis --x64",
-    "build:win:portable": "electron-builder --win portable --x64",
+    "build:win": "electron-builder --win --x64 --publish never",
+    "build:win:nsis": "electron-builder --win nsis --x64 --publish never",
+    "build:win:portable": "electron-builder --win portable --x64 --publish never",
     "build:win:dir": "electron-builder --win --x64 --dir"
   },
   "devDependencies": {
@@ -43,8 +43,18 @@
       "artifactName": "DangolKok-POS-Setup-${version}.${ext}",
       "signExecutable": false,
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "portable": {
