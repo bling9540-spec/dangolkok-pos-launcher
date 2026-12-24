@@ -1,0 +1,20 @@
+{
+  "posUrl": "https://pickle2-staging.web.app/pos/",
+  "widget": {
+    "x": null,
+    "y": null
+  },
+  "autoLaunch": true,
+  "alwaysOnTop": true,
+  "serialPort": {
+    "portName": "COM1",
+    "baudRate": 9600,
+    "portId": null,
+    "displayName": null
+  },
+  "posWindow": {
+    "width": 1360,
+    "height": 860,
+    "maximized": true
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "name": "dangolkok-pos-launcher",
+  "productName": "단골콕 주문접수",
+  "version": "1.0.0",
+  "description": "단골콕 사장님 POS 윈도우 전용 떠다니는 아이콘 미니 런처 — 항상 위 주문접수 아이콘, 부팅 시 자동 실행, 시스템 트레이 상주, 시리얼 프린터(COM1 · 9600) Web Serial 자동 연결",
+  "main": "main.js",
+  "author": "단골콕 (DangolKok)",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check main.js && node --check preload.js && node --check pos-preload.js",
+    "build:win": "electron-builder --win --x64",
+    "build:win:nsis": "electron-builder --win nsis --x64",
+    "build:win:portable": "electron-builder --win portable --x64",
+    "build:win:dir": "electron-builder --win --x64 --dir"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "kr.dangolkok.poslauncher",
+    "productName": "단골콕 주문접수",
+    "copyright": "Copyright © 2026 단골콕",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "pos-preload.js",
+      "widget.html",
+      "offline.html",
+      "icon.png",
+      "icon.ico",
+      "package.json"
+    ],
+    "win": {
+      "icon": "icon.ico",
+      "executableName": "DangolKokPOS",
+      "artifactName": "DangolKok-POS-Setup-${version}.${ext}",
+      "signExecutable": false,
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "portable": {
+      "artifactName": "DangolKok-POS-Portable-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "단골콕 주문접수",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

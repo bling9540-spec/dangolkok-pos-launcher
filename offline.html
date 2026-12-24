@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>단골콕 사장님 POS — 연결 대기</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex; align-items: center; justify-content: center;
+    background: #F3F7F8; color: #0B1530;
+    font-family: "Malgun Gothic", "맑은 고딕", "Noto Sans KR", "Segoe UI", Arial, sans-serif;
+  }
+  main {
+    width: min(520px, 90vw); padding: 34px 30px 28px; text-align: center;
+    background: #FFFFFF; border-radius: 18px; border: 1px solid #DCE4F0;
+    box-shadow: 0 12px 30px -18px rgba(15, 23, 42, 0.35);
+  }
+  img { width: 84px; height: 84px; border-radius: 20px; box-shadow: 0 6px 16px -8px rgba(15, 23, 42, 0.5); }
+  h1 { margin: 16px 0 8px; font-size: 21px; letter-spacing: -0.5px; }
+  p { margin: 6px 0; font-size: 14.5px; color: #475569; line-height: 1.55; }
+  .err { color: #B91C1C; font-size: 13px; min-height: 18px; }
+  button {
+    margin-top: 14px; padding: 12px 26px; border: 0; border-radius: 12px;
+    background: #0EA47A; color: #FFFFFF; font-size: 16px; font-weight: 800; cursor: pointer;
+    font-family: inherit;
+  }
+  button:hover { filter: brightness(1.06); }
+  .url { margin-top: 16px; font-size: 12px; color: #94A3B8; word-break: break-all; }
+</style>
+</head>
+<body>
+  <main>
+    <img src="icon.png" alt="단골콕">
+    <h1>단골콕 POS에 연결하는 중이에요</h1>
+    <p>인터넷이 잠깐 끊긴 것 같아요.<br>5초마다 자동으로 다시 시도합니다.</p>
+    <p class="err" id="err"></p>
+    <button id="retry" type="button">지금 다시 시도</button>
+    <p class="url" id="url"></p>
+  </main>
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var url = q.get('url') || 'https://pickle2-staging.web.app/pos/';
+      if (!/^https?:\/\//i.test(url)) url = 'https://pickle2-staging.web.app/pos/';
+      document.getElementById('url').textContent = url;
+      var code = q.get('code');
+      var desc = q.get('desc');
+      if (code) document.getElementById('err').textContent = '오류 ' + code + (desc ? ' · ' + desc : '');
+      function go() { location.replace(url); }
+      document.getElementById('retry').addEventListener('click', go);
+      var left = 5;
+      setInterval(function () {
+        left -= 1;
+        if (left <= 0) go();
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>

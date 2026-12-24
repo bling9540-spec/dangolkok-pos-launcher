@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>단골콕 주문접수</title>
+<style>
+  :root {
+    --mint: #0EA47A;
+    --mint-hi: #14B98A;
+    --mint-lo: #0A8F6B;
+    --mint-ink: #043C2D;
+    --red: #E11D48;
+    --coral: #FF6B4A;
+  }
+  * { box-sizing: border-box; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+  html, body {
+    width: 104px; height: 104px; margin: 0; padding: 0;
+    background: transparent; overflow: hidden;
+    font-family: "Malgun Gothic", "맑은 고딕", "Noto Sans KR", "Segoe UI", Arial, sans-serif;
+  }
+  #wrap { position: relative; width: 104px; height: 104px; }
+
+  /* 88×88 단골콕 아이콘 타일 — 배민 '주문접수'·요기요·쿠팡 POS 옆에 나란히 */
+  #tile {
+    position: absolute; left: 8px; top: 8px; width: 88px; height: 88px;
+    border-radius: 22px;
+    background: linear-gradient(155deg, var(--mint-hi) 0%, var(--mint) 46%, var(--mint-lo) 100%);
+    border: 2px solid rgba(255, 255, 255, 0.94);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; overflow: hidden;
+    transition: transform 0.08s ease, filter 0.12s ease;
+    touch-action: none;
+  }
+  #tile:hover { filter: brightness(1.07); }
+  #tile:active, #tile.dragging { transform: scale(0.95); }
+  #tile .mark { width: 27px; height: 21px; display: block; margin-bottom: 1px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25)); }
+  #tile .name {
+    font-size: 20px; line-height: 22px; font-weight: 900; letter-spacing: -0.6px;
+    color: #FFFFFF; text-shadow: 0 1px 2px rgba(0, 60, 45, 0.45);
+  }
+  #tile .sub {
+    margin-top: 2px; padding: 1px 7px 2px; border-radius: 7px;
+    background: rgba(4, 60, 45, 0.36); color: #EAFFF8;
+    font-size: 12.5px; line-height: 15px; font-weight: 800; letter-spacing: 0.4px;
+  }
+
+  /* 신규 주문 대기 배지 (붉은 숫자 + 깜빡임) */
+  #badge {
+    position: absolute; right: 2px; top: 2px; min-width: 28px; height: 28px; padding: 0 6px;
+    border-radius: 14px; background: var(--red); color: #FFFFFF;
+    font-size: 15px; font-weight: 900; line-height: 24px; text-align: center;
+    border: 2px solid #FFFFFF; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    display: none; pointer-events: none;
+  }
+  body.has-badge #badge { display: block; animation: badgePulse 0.7s ease-in-out infinite alternate; }
+  body.has-badge #tile { animation: tileBlink 0.9s ease-in-out infinite; }
+
+  @keyframes badgePulse { from { transform: scale(1); } to { transform: scale(1.16); } }
+  @keyframes tileBlink {
+    0%, 100% { box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.95), 0 6px 14px rgba(0, 0, 0, 0.38); }
+    50% { box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.15), 0 6px 14px rgba(0, 0, 0, 0.38); }
+  }
+  #badge.wiggle { animation: wiggle 0.42s ease; }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(-10deg) scale(1.12); }
+    75% { transform: rotate(10deg) scale(1.12); }
+  }
+
+  /* 우클릭 메뉴가 있다는 작은 힌트 점 */
+  #tile .dot {
+    position: absolute; left: 9px; bottom: 9px; width: 5px; height: 5px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.6);
+  }
+</style>
+</head>
+<body>
+  <div id="wrap">
+    <div id="tile" role="button" tabindex="0" aria-label="단골콕 주문접수 — 클릭하면 POS 열기"
+         title="단골콕 주문접수&#10;클릭: POS 열기 · 드래그: 위치 이동 · 우클릭: 메뉴">
+      <svg class="mark" viewBox="0 0 44 34" aria-hidden="true">
+        <rect x="10" y="16" width="24" height="15" rx="3" fill="#FFFFFF" opacity="0.95"/>
+        <rect x="19" y="22" width="6" height="9" rx="1.4" fill="#0A8F6B"/>
+        <path d="M5 15 L9 3.5 H35 L39 15 Z" fill="#FF6B4A"/>
+        <path d="M5 15 q4.25 4.6 8.5 0 q4.25 4.6 8.5 0 q4.25 4.6 8.5 0 q4.25 4.6 8.5 0 Z" fill="#FFFFFF"/>
+      </svg>
+      <div class="name">단골콕</div>
+      <div class="sub">주문접수</div>
+      <span class="dot" aria-hidden="true"></span>
+    </div>
+    <div id="badge" aria-live="polite">0</div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+    var tile = document.getElementById('tile');
+    var badge = document.getElementById('badge');
+    var api = window.dangolkok || null;
+    var pressed = false;
+    var dragging = false;
+    var startX = 0;
+    var startY = 0;
+    var lastCount = 0;
+
+    function setBadge(count, wiggle) {
+      var n = Math.max(0, parseInt(count, 10) || 0);
+      badge.textContent = n > 99 ? '99+' : String(n);
+      document.body.classList.toggle('has-badge', n > 0);
+      if (n > 0 && wiggle !== false && n !== lastCount) {
+        badge.classList.remove('wiggle');
+        void badge.offsetWidth; // 애니메이션 재시작
+        badge.classList.add('wiggle');
+      }
+      lastCount = n;
+    }
+
+    function render(state) {
+      if (!state) return;
+      setBadge(typeof state.badge === 'number' ? state.badge : 0, false);
+    }
+
+    if (api) {
+      api.getState().then(render).catch(function () {});
+      api.onState(render);
+      api.onBadge(function (payload) {
+        setBadge(payload && payload.count, true);
+      });
+    }
+
+    /* ---- 클릭 = POS 열기 / 드래그 = 아이콘 이동 ---- */
+    tile.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      pressed = true;
+      dragging = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      try { tile.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+
+    tile.addEventListener('pointermove', function (e) {
+      if (!pressed) return;
+      if (!dragging) {
+        var dx = e.clientX - startX;
+        var dy = e.clientY - startY;
+        if (Math.abs(dx) + Math.abs(dy) < 5) return;
+        dragging = true;
+        tile.classList.add('dragging');
+        if (api) api.dragStart(); // 메인 프로세스가 커서를 따라 창을 움직인다
+      }
+      e.preventDefault();
+    });
+
+    function stopDrag() {
+      if (!dragging) return;
+      dragging = false;
+      tile.classList.remove('dragging');
+      if (api) api.dragEnd(); // 마지막 위치를 config.json 에 저장
+    }
+
+    tile.addEventListener('pointerup', function (e) {
+      if (!pressed) return;
+      pressed = false;
+      var wasDragging = dragging;
+      stopDrag();
+      try { tile.releasePointerCapture(e.pointerId); } catch (_) {}
+      if (!wasDragging) {
+        if (api) api.openPos(); // 클릭 1번 → 단골콕 POS 창 즉시 앞으로
+      }
+    });
+
+    tile.addEventListener('pointercancel', function () {
+      pressed = false;
+      stopDrag();
+    });
+    window.addEventListener('blur', function () {
+      pressed = false;
+      stopDrag();
+    });
+    window.addEventListener('mouseup', function () {
+      if (pressed) {
+        pressed = false;
+        stopDrag();
+      }
+    });
+
+    /* ---- 우클릭 메뉴: POS 열기 / 시작 시 자동 실행 / 항상 위 / 종료 ---- */
+    tile.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+      if (api) api.showMenu();
+    });
+    tile.addEventListener('dragstart', function (e) {
+      e.preventDefault();
+    });
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (api) api.openPos();
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
