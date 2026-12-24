@@ -15,6 +15,14 @@
 
 ---
 
+## 0. 다운로드 (GitHub Release)
+
+- **Release 페이지**: https://github.com/bling9540-spec/dangolkok-pos-launcher/releases/tag/pos-launcher-v1.0.0
+- 설치본은 업로드 용량 한도 때문에 2조각으로 나뉘어 있습니다:
+  `DangolKok-POS-Setup-1.0.0.exe.part1` + `.part2` + `DangolKok-POS-Setup-Join-and-Run.bat`
+  → 세 파일을 같은 폴더에 받고 bat을 더블클릭하면 자동으로 합쳐져 설치가 시작됩니다.
+- 포터블: `DangolKok-POS-Portable-1.0.0.exe.part1` + `.part2` → cmd에서 `copy /b`로 합치기.
+
 ## 1. 설치 (1분)
 
 ### 방법 A — 설치 파일(.exe)로 설치 (추천 · 자동 실행에 필요)
